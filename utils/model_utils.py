@@ -62,16 +62,18 @@ def load_trained_model():
 
 def preprocess_image(image: Image.Image) -> np.ndarray:
     """
-    Preprocessing gambar agar sesuai dengan input MobileNetV2:
-    - resize ke 224x224
-    - convert ke RGB
-    - normalisasi menggunakan preprocess_input bawaan MobileNetV2
-    """
-    from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
+    Preprocessing gambar agar sesuai dengan input MobileNetV2.
 
+    PENTING: normalisasi ini HARUS sama persis dengan normalisasi yang
+    dipakai saat training di Colab. Training menggunakan:
+        ImageDataGenerator(rescale=1./255)
+    yaitu skala piksel ke rentang [0, 1]. Karena itu, di sini kita TIDAK
+    memakai preprocess_input bawaan MobileNetV2 (yang menskalakan ke
+    [-1, 1]) karena itu akan membuat model menerima input dengan skala
+    berbeda dari saat training dan bikin hasil prediksi tidak akurat.
+    """
     image = image.convert("RGB").resize(IMG_SIZE)
-    array = np.array(image).astype("float32")
-    array = preprocess_input(array)
+    array = np.array(image).astype("float32") / 255.0  # samakan dengan rescale=1./255 saat training
     array = np.expand_dims(array, axis=0)  # jadi (1, 224, 224, 3)
     return array
 
